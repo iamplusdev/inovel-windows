@@ -108,8 +108,11 @@ function value(e: Event): string {
 }
 
 .filter-select {
-  width: 118px;
-  height: 30px;
+  width: 122px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
   font-size: 12px;
 }
 
@@ -122,9 +125,10 @@ function value(e: Event): string {
 }
 
 .filter-reset {
-  height: 30px;
-  padding: 0 12px;
+  height: 34px;
+  padding: 0 14px;
   font-size: 12px;
+  border-radius: var(--radius-full);
 }
 
 .filter-tip {
@@ -136,6 +140,7 @@ function value(e: Event): string {
   display: flex;
   gap: 16px;
   align-items: center;
+  padding: 0 4px;
   font-size: 12px;
   color: var(--color-text-3);
 }

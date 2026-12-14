@@ -1,145 +1,47 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useSessionStore } from "@/stores/session";
-
-const route = useRoute();
-const router = useRouter();
-const session = useSessionStore();
-// 登录页不提供设置入口（尚未登录，无可配置项）
-const isLogin = computed(() => route.name === "login");
-/** 登录后显示统一导航：书库 / 设置 */
-const showNav = computed(() => session.authed);
-
-const isLibraryArea = computed(() => route.name === "library" || route.name === "book-detail");
-
-function goLibrary() {
-  if (isLogin.value) return;
-  void router.push({ name: "library" });
-}
-
-function goSettings() {
-  void router.push({ name: "settings" });
-}
-
-function minimize() {
+/** 无边框窗口顶条：左侧拖动区域 + 右侧最小化/最大化/关闭。 */
+function minimize(): void {
   void window.api.window.minimize();
 }
 
-function maximize() {
+function maximize(): void {
   void window.api.window.maximize();
 }
 
-function close() {
+function close(): void {
   void window.api.window.close();
 }
 </script>
 
 <template>
-  <header class="titlebar">
-    <button class="brand" type="button" :disabled="isLogin" @click="goLibrary">
-      <img class="brand-icon" src="/favicon.ico" alt="iNovel" draggable="false" />
-      <span class="brand-name">iNovel</span>
-    </button>
-    <nav v-if="showNav" class="nav">
-      <button
-        type="button"
-        class="nav-link"
-        :class="{ 'is-active': isLibraryArea }"
-        @click="goLibrary"
-      >
-        书库
-      </button>
-      <button
-        type="button"
-        class="nav-link"
-        :class="{ 'is-active': route.name === 'settings' }"
-        @click="goSettings"
-      >
-        设置
-      </button>
-    </nav>
+  <header class="window-bar">
     <div class="drag-region" />
-    <div class="title-actions">
-      <button type="button" class="win-btn" title="最小化" @click="minimize">−</button>
-      <button type="button" class="win-btn" title="最大化" @click="maximize">□</button>
-      <button type="button" class="win-btn is-close" title="关闭" @click="close">×</button>
+    <div class="window-actions">
+      <button type="button" class="win-btn" title="最小化" @click="minimize">
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M0 5h10" stroke="currentColor" stroke-width="1" />
+        </svg>
+      </button>
+      <button type="button" class="win-btn" title="最大化" @click="maximize">
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+          <rect x="0.5" y="0.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" />
+        </svg>
+      </button>
+      <button type="button" class="win-btn is-close" title="关闭" @click="close">
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+          <path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor" stroke-width="1" />
+        </svg>
+      </button>
     </div>
   </header>
 </template>
 
 <style scoped>
-.titlebar {
-  height: 40px;
-  flex-shrink: 0;
+.window-bar {
+  flex: none;
+  height: 34px;
   display: flex;
   align-items: stretch;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border: none;
-  background: transparent;
-  color: var(--color-text);
-  font-family: inherit;
-  cursor: pointer;
-  -webkit-app-region: no-drag;
-}
-
-.brand-icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  object-fit: contain;
-  user-select: none;
-}
-
-.brand-name {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.brand:disabled {
-  cursor: default;
-}
-
-/* 统一页面导航：与品牌区齐排，激活态用药丸底色 */
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-left: 8px;
-  -webkit-app-region: no-drag;
-}
-
-.nav-link {
-  height: 26px;
-  padding: 0 13px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-text-2);
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.nav-link:hover {
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
-
-.nav-link.is-active {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-weight: 600;
 }
 
 .drag-region {
@@ -147,22 +49,26 @@ function close() {
   -webkit-app-region: drag;
 }
 
-.title-actions {
+.window-actions {
   display: flex;
   align-items: center;
   gap: 2px;
+  padding-right: 6px;
   -webkit-app-region: no-drag;
 }
 
 .win-btn {
-  height: 100%;
-  width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 26px;
   border: none;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-2);
-  font-family: inherit;
-  font-size: 14px;
   cursor: pointer;
+  transition: background var(--duration) ease, color var(--duration) ease;
 }
 
 .win-btn:hover {
@@ -171,7 +77,7 @@ function close() {
 }
 
 .win-btn.is-close:hover {
-  background: #d94b4b;
+  background: #e5484d;
   color: #fff;
 }
 </style>

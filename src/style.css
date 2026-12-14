@@ -1,23 +1,48 @@
 :root {
   color-scheme: light;
-  --color-bg: #f4f5f8;
+
+  /* ---- 颜色：参考 Ting Reader 的清爽浅色体系 ---- */
+  --color-bg: #f6f8fb;
   --color-surface: #ffffff;
-  --color-surface-2: #eef0f5;
-  --color-border: #dfe3eb;
-  --color-border-strong: #c6ccd8;
-  --color-text: #20232a;
-  --color-text-2: #5d6472;
-  --color-text-3: #8a92a1;
-  --color-accent: #4c6fff;
-  --color-accent-soft: rgba(76, 111, 255, 0.12);
-  --color-danger: #c94444;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(20, 25, 40, 0.05);
-  --shadow-md: 0 8px 24px rgba(20, 25, 40, 0.08);
+  --color-surface-2: #f1f4f8;
+  --color-surface-3: #e9eef4;
+  --color-border: #e7ecf2;
+  --color-border-strong: #d6dee8;
+  --color-text: #111827;
+  --color-text-2: #5a6676;
+  --color-text-3: #8b95a5;
+  --color-accent: #0284c7;
+  --color-accent-hover: #0369a1;
+  --color-accent-soft: rgba(2, 132, 199, 0.1);
+  --color-accent-ring: rgba(2, 132, 199, 0.22);
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-danger-soft: rgba(220, 38, 38, 0.1);
+  --color-overlay: rgba(15, 23, 42, 0.42);
+
+  /* ---- 字体 ---- */
   --font-ui: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* ---- 圆角 ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* ---- 阴影 ---- */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 8px 24px rgba(16, 24, 40, 0.07);
+  --shadow-lg: 0 18px 48px rgba(16, 24, 40, 0.1);
+  --shadow-focus: 0 0 0 3px var(--color-accent-ring);
+
+  /* ---- 尺寸 ---- */
+  --sidebar-w: 232px;
+  --control-h: 38px;
+  --control-h-sm: 32px;
+  --duration: 160ms;
 }
 
 * {
@@ -39,32 +64,55 @@ body {
   font-family: var(--font-ui);
   font-size: 14px;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
-/*
- * 主窗口外壳：透明窗口内留 10px 外边距，用于绘制柔和投影，
- * 让窗口轮廓与桌面背景区分开。投影分三层：
- *   1. 1px 描边（确定边界）  2. 紧贴边缘的柔光（抹平圆角锯齿）  3. 下坠投影（层次感）
- * 最大化时收起边距与圆角（is-max，由 App.vue 监听尺寸切换）。
- */
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+/* 细滚动条，卡片内滚动不抢视觉 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* =========================================================
+   主窗口外壳：透明窗口内留 10px 外边距绘制柔和投影
+   左侧导航 + 右侧内容（顶部为无边框窗口拖动条）
+   ========================================================= */
 .app-shell {
   height: calc(100vh - 20px);
   margin: 10px;
   display: flex;
-  flex-direction: column;
   overflow: hidden;
   background: var(--color-bg);
   color: var(--color-text);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow:
     0 0 0 1px var(--color-border-strong),
-    0 0 5px 1px rgba(20, 25, 40, 0.1),
-    0 5px 16px rgba(20, 25, 40, 0.16);
+    0 0 5px 1px rgba(16, 24, 40, 0.08),
+    0 8px 24px rgba(16, 24, 40, 0.16);
 }
 
 .app-shell.is-max {
@@ -82,11 +130,18 @@ input {
   box-shadow: none;
 }
 
+.app-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
 .app-main {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  /* 内容区不显示滚动条，仍可滚动 */
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -96,15 +151,21 @@ input {
   width: 0;
 }
 
+.app-shell.is-immersive .app-body,
 .app-shell.is-immersive .app-main {
+  height: 100%;
   overflow: hidden;
+  background: transparent;
 }
 
+/* =========================================================
+   页面基础
+   ========================================================= */
 .page {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 28px 32px 40px;
+  padding: 28px 36px 40px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -112,48 +173,56 @@ input {
 
 .page-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 40px;
+  gap: 20px;
+  min-height: 48px;
 }
 
 .page-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: 21px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.page-title .title-icon {
+  display: inline-flex;
+  color: var(--color-accent);
 }
 
 .page-subtitle {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   color: var(--color-text-3);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .page-card {
-  padding: 20px;
+  padding: 22px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
 }
 
-/* 卡片小节标题：统一色条锚点，全局一致（书库/详情/设置共用） */
 .section-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .section-title::before {
   content: "";
   flex: none;
   width: 3px;
-  height: 13px;
+  height: 14px;
   border-radius: 2px;
   background: var(--color-accent);
 }
@@ -167,31 +236,45 @@ input {
   font-size: 12px;
 }
 
+/* =========================================================
+   按钮
+   ========================================================= */
 .primary-btn,
 .ghost-btn {
-  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-h);
   padding: 0 16px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font-family: inherit;
   font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
-    filter 0.15s ease;
+  user-select: none;
+  transition:
+    background var(--duration) ease,
+    border-color var(--duration) ease,
+    color var(--duration) ease,
+    box-shadow var(--duration) ease,
+    filter var(--duration) ease;
 }
 
 .primary-btn {
-  border: none;
+  border: 1px solid var(--color-accent);
   background: var(--color-accent);
   color: #fff;
-  font-weight: 600;
 }
 
-.primary-btn:hover {
-  filter: brightness(1.08);
+.primary-btn:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
 }
 
-.primary-btn:active {
-  filter: brightness(0.96);
+.primary-btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .ghost-btn {
@@ -200,45 +283,164 @@ input {
   color: var(--color-text-2);
 }
 
-.ghost-btn:hover {
+.ghost-btn:hover:not(:disabled) {
   border-color: var(--color-border-strong);
+  background: var(--color-surface-2);
   color: var(--color-text);
 }
 
+.primary-btn:disabled,
+.ghost-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ghost-btn.sm,
+.primary-btn.sm {
+  height: var(--control-h-sm);
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.ghost-btn.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-2);
+  cursor: pointer;
+  transition: background var(--duration) ease, color var(--duration) ease;
+}
+
+.icon-btn:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+/* =========================================================
+   表单
+   ========================================================= */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .field-label {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 550;
   color: var(--color-text-2);
 }
 
 .field-input {
-  height: 36px;
-  padding: 0 11px;
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--color-surface-2);
   color: var(--color-text);
   outline: none;
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color var(--duration) ease, background var(--duration) ease,
+    box-shadow var(--duration) ease;
+}
+
+.field-input::placeholder {
+  color: var(--color-text-3);
 }
 
 .field-input:focus {
   border-color: var(--color-accent);
   background: var(--color-surface);
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  box-shadow: var(--shadow-focus);
 }
 
-.empty-state {
-  padding: 42px 20px;
-  border: 1px dashed var(--color-border);
+/* 带图标的输入框 */
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-3);
+  transition: border-color var(--duration) ease, background var(--duration) ease,
+    box-shadow var(--duration) ease;
+}
+
+.input-box:focus-within {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-focus);
+  color: var(--color-accent);
+}
+
+.input-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.input-box input::placeholder {
+  color: var(--color-text-3);
+}
+
+/* =========================================================
+   空状态 / 提示
+   ========================================================= */
+.empty-state {
+  padding: 48px 20px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
   color: var(--color-text-3);
   text-align: center;
   font-size: 13px;
   line-height: 1.7;
+}
+
+.empty-tip {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--color-text-3);
+  font-size: 13px;
+}
+
+.error-tip {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+/* =========================================================
+   响应式：窄窗口收起侧栏文字
+   ========================================================= */
+@media (max-width: 900px) {
+  .page {
+    padding: 22px 20px 32px;
+  }
+
+  .page-title {
+    font-size: 22px;
+  }
 }

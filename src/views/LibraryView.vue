@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { bridge } from "@/api/bridge";
 import type { ProgressUpdatedBook } from "@/api/bridge";
 import { useSessionStore } from "@/stores/session";
+import AppIcon from "@/components/AppIcon.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import ContinueReadingStrip from "@/components/library/ContinueReadingStrip.vue";
 import LibraryBookGrid from "@/components/library/LibraryBookGrid.vue";
@@ -358,21 +359,27 @@ onUnmounted(() => {
 <template>
   <div class="page library-page">
     <header class="page-header library-header">
-      <div>
-        <h1 class="page-title">书库</h1>
+      <div class="title-block">
+        <h1 class="page-title">
+          <span class="title-icon"><AppIcon name="library" :size="24" /></span>
+          书库
+        </h1>
         <p class="page-subtitle">
           {{ session.authed ? `${serverLabel} · 共 ${total} 本` : serverLabel }}
         </p>
       </div>
       <div class="header-actions">
-        <input
-          v-model="query"
-          class="field-input search-input"
-          placeholder="搜索书名 / 作者"
-          spellcheck="false"
-          @input="onSearchInput"
-        />
+        <div class="input-box search-box">
+          <AppIcon name="search" :size="16" />
+          <input
+            v-model="query"
+            placeholder="搜索书名 / 作者"
+            spellcheck="false"
+            @input="onSearchInput"
+          />
+        </div>
         <button type="button" class="ghost-btn" :disabled="reloading" @click="refresh">
+          <AppIcon name="refresh" :size="15" />
           {{ reloading ? "刷新中…" : "刷新" }}
         </button>
       </div>
@@ -438,25 +445,36 @@ onUnmounted(() => {
 /* 一屏固定布局：页面本身不滚动，网格区占满剩余高度，分页栏钉在底部 */
 .library-page {
   height: 100%;
-  gap: 12px;
-  padding: 20px 32px 12px;
+  max-width: 1320px;
+  gap: 14px;
+  padding: 24px 36px 14px;
   overflow: hidden;
 }
 
 .library-header {
-  align-items: flex-end;
+  align-items: center;
 }
 
-.search-input {
-  width: 200px;
-  height: 30px;
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-box {
+  width: 240px;
+  height: 38px;
+}
+
+.search-box input {
+  font-size: 13px;
 }
 
 .error-tip {
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: rgba(217, 75, 75, 0.1);
-  color: #c23a3a;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   font-size: 13px;
 }
 

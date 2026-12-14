@@ -102,7 +102,7 @@ async function adopt(): Promise<void> {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
   box-shadow: var(--shadow-lg, 0 18px 48px rgba(0, 0, 0, 0.28));
   overflow: hidden;
@@ -150,7 +150,7 @@ async function adopt(): Promise<void> {
   height: 110px;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background: var(--color-surface-2);
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
   display: grid;
   place-items: center;
   font-size: 20px;
@@ -202,7 +202,7 @@ async function adopt(): Promise<void> {
   margin: 0;
   font-size: 12px;
   line-height: 1.6;
-  color: #c23a3a;
+  color: var(--color-danger);
 }
 
 .online-modal-foot {

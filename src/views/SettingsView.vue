@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { bridge } from "@/api/bridge";
 import { useSessionStore } from "@/stores/session";
+import AppIcon from "@/components/AppIcon.vue";
 
 const router = useRouter();
 const session = useSessionStore();
@@ -218,12 +219,115 @@ function openReader(): void {
 <template>
   <div class="page settings-page">
     <header class="page-header settings-header">
-      <h1 class="page-title">设置 <span class="version">v{{ version }}</span></h1>
+      <h1 class="page-title">
+        <span class="title-icon"><AppIcon name="settings" :size="24" /></span>
+        设置 <span class="version">v{{ version }}</span>
+      </h1>
+      <div class="header-actions">
+        <span v-if="saved" class="saved muted-xs">已保存</span>
+        <button type="button" class="ghost-btn sm" @click="openReader">打开阅读器</button>
+        <button type="button" class="primary-btn sm" @click="save">保存设置</button>
+      </div>
     </header>
 
     <div class="settings-grid">
-      <!-- 左列：账号 + 摸鱼 -->
-      <div class="col">
+      <!-- 左宽列：阅读模式 -->
+      <section class="page-card">
+        <h2 class="section-title">阅读模式</h2>
+        <div class="setting-row">
+          <span class="setting-label">主题</span>
+          <div class="theme-options">
+            <button
+              v-for="item in themeOptions"
+              :key="item.value"
+              type="button"
+              class="theme-btn"
+              :class="{ 'is-active': theme === item.value }"
+              @click="theme = item.value"
+            >
+              {{ item.label }}
+            </button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">字体</span>
+          <select
+            v-model="fontFamily"
+            class="field-input font-select"
+            @focus="onFontSelectFocus"
+            @mousedown="onFontSelectFocus"
+          >
+            <option value="">默认（系统衬线）</option>
+            <option v-for="name in systemFonts" :key="name" :value="name">{{ name }}</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">字体颜色</span>
+          <span class="color-wrap">
+            <input v-model="fontColorInput" type="color" class="color-input" />
+            <button
+              type="button"
+              class="ghost-btn sm"
+              :disabled="!fontColor"
+              @click="fontColor = ''"
+            >
+              跟随主题
+            </button>
+          </span>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">背景透明度</span>
+          <div class="range-wrap">
+            <input v-model.number="alpha" type="range" min="0" max="1" step="0.05" />
+            <span class="range-value">{{ Math.round(alpha * 100) }}%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">字体透明度</span>
+          <div class="range-wrap">
+            <input v-model.number="textAlpha" type="range" min="0.05" max="1" step="0.05" />
+            <span class="range-value">{{ Math.round(textAlpha * 100) }}%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">字号</span>
+          <div class="range-wrap">
+            <input v-model.number="fontSize" type="range" min="14" max="28" step="1" />
+            <span class="range-value">{{ fontSize }}px</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">行距</span>
+          <div class="range-wrap">
+            <input v-model.number="lineHeight" type="range" min="1.4" max="2.4" step="0.1" />
+            <span class="range-value">{{ lineHeight }}</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">页边距</span>
+          <div class="range-wrap">
+            <input v-model.number="margin" type="range" min="8" max="48" step="2" />
+            <span class="range-value">{{ margin }}px</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">同步进度到服务器</span>
+          <label class="switch">
+            <input v-model="syncToServer" type="checkbox" />
+            <span>{{ syncToServer ? "开" : "关" }}</span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">同步到 Legado WebDAV</span>
+          <label class="switch">
+            <input v-model="syncToLegado" type="checkbox" />
+            <span>{{ syncToLegado ? "开" : "关" }}</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 右窄列：账号 / 摸鱼 / 窗口 -->
+      <div class="col-side">
         <section class="page-card">
           <h2 class="section-title">账号</h2>
           <div class="setting-row">
@@ -267,107 +371,47 @@ function openReader(): void {
             />
           </div>
         </section>
-      </div>
 
-      <!-- 右列：阅读模式 -->
-      <div class="col">
         <section class="page-card">
-          <h2 class="section-title">阅读模式</h2>
+          <h2 class="section-title">窗口</h2>
           <div class="setting-row">
-            <span class="setting-label">主题</span>
+            <span class="setting-label">点击关闭按钮时</span>
             <div class="theme-options">
               <button
-                v-for="item in themeOptions"
+                v-for="item in closeOptions"
                 :key="item.value"
                 type="button"
                 class="theme-btn"
-                :class="{ 'is-active': theme === item.value }"
-                @click="theme = item.value"
+                :class="{ 'is-active': closeAction === item.value }"
+                @click="closeAction = item.value"
               >
                 {{ item.label }}
               </button>
             </div>
           </div>
-          <div class="setting-row">
-            <span class="setting-label">字体</span>
-            <select
-              v-model="fontFamily"
-              class="field-input font-select"
-              @focus="onFontSelectFocus"
-              @mousedown="onFontSelectFocus"
-            >
-              <option value="">默认（系统衬线）</option>
-              <option v-for="name in systemFonts" :key="name" :value="name">{{ name }}</option>
-            </select>
-          </div>
-          <div class="setting-row">
-            <span class="setting-label">字体颜色</span>
-            <span class="color-wrap">
-              <input v-model="fontColorInput" type="color" class="color-input" />
-              <button
-                type="button"
-                class="ghost-btn sm"
-                :disabled="!fontColor"
-                @click="fontColor = ''"
-              >
-                跟随主题
-              </button>
-            </span>
-          </div>
-          <div class="setting-row">
-            <span class="setting-label">背景透明度</span>
-            <div class="range-wrap">
-              <input v-model.number="alpha" type="range" min="0" max="1" step="0.05" />
-              <span class="range-value">{{ Math.round(alpha * 100) }}%</span>
-            </div>
-          </div>
-          <div class="setting-row">
-            <span class="setting-label">字体透明度</span>
-            <div class="range-wrap">
-              <input v-model.number="textAlpha" type="range" min="0.05" max="1" step="0.05" />
-              <span class="range-value">{{ Math.round(textAlpha * 100) }}%</span>
-            </div>
-          </div>
-          <div class="setting-row">
-            <span class="setting-label">字号</span>
-            <div class="range-wrap">
-              <input v-model.number="fontSize" type="range" min="14" max="28" step="1" />
-              <span class="range-value">{{ fontSize }}px</span>
-            </div>
-          </div>
-          <div class="setting-row">
-            <span class="setting-label">行距</span>
-            <div class="range-wrap">
-              <input v-model.number="lineHeight" type="range" min="1.4" max="2.4" step="0.1" />
-              <span class="range-value">{{ lineHeight }}</span>
-            </div>
-          </div>
-          <div class="setting-row">
-            <span class="setting-label">页边距</span>
-            <div class="range-wrap">
-              <input v-model.number="margin" type="range" min="8" max="48" step="2" />
-              <span class="range-value">{{ margin }}px</span>
-            </div>
-          </div>
-          <div class="setting-row">
-            <span class="setting-label">同步进度到服务器</span>
-            <label class="switch">
-              <input v-model="syncToServer" type="checkbox" />
-              <span>{{ syncToServer ? "开" : "关" }}</span>
-            </label>
-          </div>
-          <div class="setting-row">
-            <span class="setting-label">同步到 Legado WebDAV</span>
-            <label class="switch">
-              <input v-model="syncToLegado" type="checkbox" />
-              <span>{{ syncToLegado ? "开" : "关" }}</span>
-            </label>
-          </div>
+          <p class="muted-xs hint">
+            「最小化到托盘」关闭后应用仍在运行，通过托盘图标或老板键找回；彻底退出请用托盘菜单。
+          </p>
         </section>
       </div>
 
-      <!-- 通栏：更新 -->
-      <section class="page-card span-2">
+      <!-- 第二行：快捷键 / 更新 -->
+      <section class="page-card">
+        <h2 class="section-title">阅读快捷键</h2>
+        <div class="shortcut-grid">
+          <span class="kbd">↑ / ↓</span><span class="muted-xs">上下滚动</span>
+          <span class="kbd">空格</span><span class="muted-xs">翻一屏（Shift 反向）</span>
+          <span class="kbd">← / →</span><span class="muted-xs">上一章 / 下一章</span>
+          <span class="kbd">T</span><span class="muted-xs">目录抽屉</span>
+          <span class="kbd">Ctrl + ± / 0</span><span class="muted-xs">调整 / 重置字号</span>
+          <span class="kbd">Esc</span><span class="muted-xs">关闭阅读窗口</span>
+          <span class="kbd">双击正文</span><span class="muted-xs">隐藏窗口（摸鱼）</span>
+          <span class="kbd">按住拖动</span><span class="muted-xs">移动阅读窗口</span>
+          <span class="kbd">右下角拖拽</span><span class="muted-xs">缩放窗口，双击恢复默认</span>
+        </div>
+      </section>
+
+      <section class="page-card">
         <h2 class="section-title">更新</h2>
         <div class="setting-row">
           <span class="setting-label">启动时自动检查新版本</span>
@@ -404,50 +448,6 @@ function openReader(): void {
         </div>
         <p v-if="updateError" class="muted-xs hint update-error">{{ updateError }}</p>
       </section>
-
-      <!-- 通栏：窗口行为 + 快捷键 -->
-      <section class="page-card span-2">
-        <h2 class="section-title">窗口</h2>
-        <div class="setting-row">
-          <span class="setting-label">点击关闭按钮时</span>
-          <div class="theme-options">
-            <button
-              v-for="item in closeOptions"
-              :key="item.value"
-              type="button"
-              class="theme-btn"
-              :class="{ 'is-active': closeAction === item.value }"
-              @click="closeAction = item.value"
-            >
-              {{ item.label }}
-            </button>
-          </div>
-        </div>
-        <p class="muted-xs hint">
-          「最小化到托盘」关闭后应用仍在运行，通过托盘图标或老板键找回；彻底退出请用托盘菜单。
-        </p>
-      </section>
-
-      <section class="page-card span-2">
-        <h2 class="section-title">阅读快捷键</h2>
-        <div class="shortcut-grid">
-          <span class="kbd">↑ / ↓</span><span class="muted-xs">上下滚动</span>
-          <span class="kbd">空格</span><span class="muted-xs">翻一屏（Shift 反向）</span>
-          <span class="kbd">← / →</span><span class="muted-xs">上一章 / 下一章</span>
-          <span class="kbd">T</span><span class="muted-xs">目录抽屉</span>
-          <span class="kbd">Ctrl + ± / 0</span><span class="muted-xs">调整 / 重置字号</span>
-          <span class="kbd">Esc</span><span class="muted-xs">关闭阅读窗口</span>
-          <span class="kbd">双击正文</span><span class="muted-xs">隐藏窗口（摸鱼）</span>
-          <span class="kbd">按住拖动</span><span class="muted-xs">移动阅读窗口</span>
-          <span class="kbd">右下角拖拽</span><span class="muted-xs">缩放窗口，双击恢复默认</span>
-        </div>
-      </section>
-    </div>
-
-    <div class="actions">
-      <button type="button" class="primary-btn" @click="save">保存设置</button>
-      <button type="button" class="ghost-btn" @click="openReader">打开阅读器</button>
-      <span v-if="saved" class="saved muted-xs">已保存</span>
     </div>
   </div>
 </template>
@@ -455,12 +455,21 @@ function openReader(): void {
 <style scoped>
 /* 紧凑设置页：两列网格，一屏放得下，无滚动 */
 .settings-page {
-  padding: 18px 28px 20px;
-  gap: 12px;
+  max-width: 1280px;
+  padding: 24px 36px 24px;
+  gap: 14px;
 }
 
 .settings-header {
-  min-height: 32px;
+  min-height: 40px;
+  align-items: center;
+}
+
+.settings-header .header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .version {
@@ -469,29 +478,28 @@ function openReader(): void {
   color: var(--color-text-3);
 }
 
+/* 双列均衡：阅读模式占左宽列，账号/摸鱼/窗口叠右列，第二行快捷键与更新并排 */
 .settings-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+  gap: 14px;
+  align-items: start;
 }
 
-.settings-grid .col {
+.settings-grid .col-side {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.settings-grid .col > .page-card {
-  flex: 1;
+  gap: 14px;
 }
 
 .settings-grid .page-card {
   padding: 14px 16px;
 }
 
-.span-2 {
-  grid-column: 1 / -1;
+@media (max-width: 1120px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .setting-row {
@@ -522,7 +530,7 @@ function openReader(): void {
 }
 
 .update-error {
-  color: #d54941;
+  color: var(--color-danger);
 }
 
 .progress-track {
@@ -546,14 +554,16 @@ function openReader(): void {
 }
 
 .theme-btn {
-  height: 28px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 14px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
   color: var(--color-text-2);
   cursor: pointer;
   font-size: 12px;
+  transition: border-color var(--duration) ease, background var(--duration) ease,
+    color var(--duration) ease;
 }
 
 .theme-btn.is-active {
@@ -581,15 +591,8 @@ function openReader(): void {
   font-variant-numeric: tabular-nums;
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 2px;
-}
-
 .saved {
-  color: #1f9d63;
+  color: var(--color-success);
 }
 
 .account-value {
@@ -608,12 +611,6 @@ function openReader(): void {
   min-width: 0;
 }
 
-.ghost-btn.sm {
-  height: 26px;
-  padding: 0 10px;
-  font-size: 12px;
-}
-
 .switch {
   display: flex;
   align-items: center;
@@ -629,7 +626,7 @@ function openReader(): void {
 
 .key-input {
   width: 150px;
-  height: 28px;
+  height: 32px;
   text-align: center;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -637,8 +634,8 @@ function openReader(): void {
 
 .font-select {
   width: 220px;
-  height: 28px;
-  padding: 0 6px;
+  height: 32px;
+  padding: 0 8px;
   font-size: 12px;
 }
 
@@ -650,7 +647,7 @@ function openReader(): void {
 
 .color-input {
   width: 42px;
-  height: 28px;
+  height: 32px;
   padding: 2px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -666,9 +663,15 @@ function openReader(): void {
 
 .shortcut-grid {
   display: grid;
-  grid-template-columns: repeat(3, auto 1fr);
-  gap: 8px 14px;
+  grid-template-columns: repeat(2, auto minmax(0, 1fr));
+  gap: 8px 18px;
   align-items: center;
+}
+
+.shortcut-grid .muted-xs {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .kbd {

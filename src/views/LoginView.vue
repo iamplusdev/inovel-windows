@@ -3,6 +3,7 @@ import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { bridge } from "@/api/bridge";
 import { useSessionStore } from "@/stores/session";
+import AppIcon from "@/components/AppIcon.vue";
 
 const router = useRouter();
 const session = useSessionStore();
@@ -79,55 +80,60 @@ async function onConnect(event: Event) {
     <form class="login-card" @submit="onConnect">
       <div class="brand">
         <img class="brand-mark" src="/favicon.ico" alt="" draggable="false" />
-        <div>
-          <h1>iNovel</h1>
-          <p class="muted-xs">Windows 小说阅读器 · v{{ version }}</p>
-        </div>
+        <h1>iNovel</h1>
+        <p class="brand-sub">连接你的私人小说服务器</p>
       </div>
 
       <label class="field">
         <span class="field-label">服务器地址</span>
-        <input
-          v-model="serverUrl"
-          class="field-input"
-          placeholder="http://192.168.1.100:7311"
-          autocomplete="url"
-        />
+        <span class="input-box">
+          <AppIcon name="server" :size="17" />
+          <input
+            v-model="serverUrl"
+            placeholder="http://192.168.1.100:7311"
+            autocomplete="url"
+          />
+        </span>
       </label>
       <label class="field">
         <span class="field-label">用户名</span>
-        <input v-model="username" class="field-input" autocomplete="username" />
+        <span class="input-box">
+          <AppIcon name="user" :size="17" />
+          <input v-model="username" placeholder="请输入用户名" autocomplete="username" />
+        </span>
       </label>
       <label class="field">
         <span class="field-label">密码</span>
-        <input
-          v-model="password"
-          type="password"
-          class="field-input"
-          autocomplete="current-password"
-        />
+        <span class="input-box">
+          <AppIcon name="lock" :size="17" />
+          <input
+            v-model="password"
+            type="password"
+            placeholder="请输入密码"
+            autocomplete="current-password"
+          />
+        </span>
       </label>
 
       <label class="remember-row">
         <input v-model="remember" type="checkbox" />
         <span>记住密码</span>
-        <span class="muted-xs remember-note">使用 Windows DPAPI 加密存储</span>
+        <span class="muted-xs remember-note">Windows DPAPI 加密存储</span>
       </label>
 
-      <div class="actions">
-        <button type="submit" class="primary-btn" :disabled="loading">
-          {{ loading ? "登录中…" : "登录" }}
-        </button>
-        <button type="button" class="ghost-btn" :disabled="testing" @click="onTestConnection">
-          {{ testing ? "测试中…" : "测试连接" }}
-        </button>
-      </div>
+      <button type="submit" class="login-btn" :disabled="loading">
+        {{ loading ? "登录中…" : "登录" }}
+      </button>
+      <button type="button" class="test-btn" :disabled="testing" @click="onTestConnection">
+        {{ testing ? "测试中…" : "测试连接" }}
+      </button>
 
       <p v-if="notice" class="notice muted-xs" :class="`is-${noticeKind}`">{{ notice }}</p>
       <p class="muted-xs footnote">
-        内网地址可省略协议（默认 http://）；公网地址必须使用 https://，明文 HTTP 会被拒绝。
-        Token 与记住的密码均由 Windows DPAPI 加密保存。
+        内网地址可省略协议（默认 http://）；公网地址必须使用 https://。Token 与记住的密码均由
+        Windows DPAPI 加密保存。
       </p>
+      <p class="muted-xs version">v{{ version }}</p>
     </form>
   </div>
 </template>
@@ -138,40 +144,53 @@ async function onConnect(event: Event) {
   display: grid;
   place-items: center;
   padding: 32px;
-  background: radial-gradient(900px 480px at 18% -10%, var(--color-accent-soft), transparent 62%),
-    radial-gradient(720px 420px at 105% 110%, var(--color-accent-soft), transparent 58%);
+  background:
+    radial-gradient(720px 380px at 50% -8%, rgba(2, 132, 199, 0.1), transparent 70%),
+    var(--color-bg);
 }
 
 .login-card {
-  width: min(400px, 100%);
-  padding: 30px 28px 24px;
+  width: min(420px, 100%);
+  padding: 34px 32px 26px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--color-surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg);
 }
 
 .brand {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
   margin-bottom: 10px;
+  text-align: center;
 }
 
 .brand-mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 6px;
+  border-radius: 16px;
   object-fit: contain;
   user-select: none;
+  box-shadow: var(--shadow-md);
 }
 
 h1 {
   margin: 0;
-  font-size: 20px;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.brand-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-3);
 }
 
 .remember-row {
@@ -192,23 +211,50 @@ h1 {
   margin-left: auto;
 }
 
-.actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 4px;
+.login-btn {
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background var(--duration) ease;
 }
 
-.actions button:disabled {
+.login-btn:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.login-btn:disabled,
+.test-btn:disabled {
   opacity: 0.6;
   cursor: default;
 }
 
+.test-btn {
+  margin-top: -4px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-2);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.test-btn:hover:not(:disabled) {
+  color: var(--color-accent);
+}
+
 .notice {
   margin: 0;
+  text-align: center;
 }
 
 .notice.is-ok {
-  color: #1f9d63;
+  color: var(--color-success);
 }
 
 .notice.is-error {
@@ -220,7 +266,13 @@ h1 {
 }
 
 .footnote {
-  margin: 2px 0 0;
-  line-height: 1.6;
+  margin: 6px 0 0;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.version {
+  margin: 0;
+  text-align: center;
 }
 </style>

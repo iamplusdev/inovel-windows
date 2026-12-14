@@ -82,17 +82,18 @@ function go(p: number): void {
 }
 
 .pager-btn {
-  min-width: 32px;
-  height: 28px;
-  padding: 0 10px;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-2);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
   color: var(--color-text-2);
   font-size: 12px;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color var(--duration) ease, color var(--duration) ease,
+    background var(--duration) ease;
 }
 
 .pager-btn:hover:not(:disabled) {

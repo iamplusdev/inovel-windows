@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import AppSidebar from "@/components/AppSidebar.vue";
 import TitleBar from "@/components/TitleBar.vue";
 import UpdateModal from "@/components/UpdateModal.vue";
 import { useSessionStore } from "@/stores/session";
@@ -36,10 +37,20 @@ onUnmounted(() => window.removeEventListener("resize", updateMaxState));
 
 <template>
   <div class="app-shell" :class="{ 'is-immersive': immersive, 'is-max': isMax && !immersive }">
-    <TitleBar v-if="routerReady && !immersive" />
-    <main class="app-main">
-      <router-view />
-    </main>
+    <template v-if="immersive">
+      <main class="app-main">
+        <router-view />
+      </main>
+    </template>
+    <template v-else>
+      <AppSidebar v-if="routerReady && session.authed" />
+      <div class="app-body">
+        <TitleBar v-if="routerReady" />
+        <main class="app-main">
+          <router-view />
+        </main>
+      </div>
+    </template>
     <UpdateModal />
   </div>
 </template>

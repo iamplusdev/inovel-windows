@@ -62,12 +62,13 @@ function originLabel(b: BookListItem): string {
   position: absolute;
   top: 6px;
   right: 6px;
-  padding: 2px 6px;
+  padding: 2px 7px;
   border-radius: var(--radius-full);
   font-size: 10px;
   line-height: 1.4;
   color: #fff;
-  background: rgba(76, 111, 255, 0.9);
+  background: rgba(2, 132, 199, 0.9);
+  backdrop-filter: blur(6px);
 }
 
 .origin-badge.is-legado {
@@ -75,13 +76,13 @@ function originLabel(b: BookListItem): string {
 }
 
 .origin-badge.is-both {
-  background: rgba(45, 158, 111, 0.9);
+  background: rgba(22, 163, 74, 0.9);
 }
 
 .book-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 14px;
+  gap: 16px 14px;
   align-content: start;
 }
 
@@ -104,6 +105,13 @@ function originLabel(b: BookListItem): string {
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--color-surface-2);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--duration) ease, transform var(--duration) ease;
+}
+
+.book-card:hover .cover-box {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .cover-img {
@@ -121,7 +129,7 @@ function originLabel(b: BookListItem): string {
   font-size: 20px;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(135deg, #6a8bff, #4c6fff);
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
 }
 
 .cover-progress {

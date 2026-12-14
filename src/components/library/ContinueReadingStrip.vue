@@ -3,6 +3,7 @@
 import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import type { BookListItem } from "@/types/api";
 import { fmtReadAt } from "@/utils/format";
+import AppIcon from "@/components/AppIcon.vue";
 
 const props = defineProps<{ books: BookListItem[] }>();
 
@@ -73,7 +74,10 @@ onUnmounted(() => {
 
 <template>
   <section class="page-card continue-card">
-    <h2 class="section-title">继续阅读</h2>
+    <h2 class="section-title">
+      <span class="title-icon"><AppIcon name="clock" :size="16" /></span>
+      继续阅读
+    </h2>
     <div class="continue-strip">
       <button
         v-if="canLeft"
@@ -82,7 +86,7 @@ onUnmounted(() => {
         aria-label="向左滑动"
         @click="slide(-1)"
       >
-        ‹
+        <AppIcon name="chevronLeft" :size="16" />
       </button>
       <div ref="rowRef" class="continue-row" @wheel="onWheel" @scroll="updateArrows">
         <div
@@ -95,23 +99,33 @@ onUnmounted(() => {
           @keydown.enter.self.prevent="emit('open', book)"
           @keydown.space.self.prevent="emit('open', book)"
         >
-          <span class="continue-top">
+          <span class="continue-cover">
+            <img
+              v-if="book.cover_thumb_url"
+              :src="book.cover_thumb_url"
+              :alt="book.name"
+              loading="lazy"
+              draggable="false"
+            />
+            <span v-else class="cover-fallback">{{ book.name.slice(0, 2) }}</span>
+          </span>
+          <span class="continue-body">
             <span class="continue-name">{{ book.name }}</span>
-            <button
-              type="button"
-              class="continue-resume"
-              title="直接打开阅读器"
-              @click.stop="emit('resume', book)"
-            >
-              继续
-            </button>
+            <span class="continue-meta">
+              {{ chapterLabel(book) }}{{ book.read_percent ?? 0 }}% · {{ fmtReadAt(book.read_at) }}
+            </span>
+            <span class="mini-progress">
+              <span class="mini-progress-bar" :style="{ width: `${book.read_percent ?? 0}%` }" />
+            </span>
           </span>
-          <span class="continue-meta">
-            {{ chapterLabel(book) }}{{ book.read_percent ?? 0 }}%{{ fmtReadAt(book.read_at) }}
-          </span>
-          <span class="mini-progress">
-            <span class="mini-progress-bar" :style="{ width: `${book.read_percent ?? 0}%` }" />
-          </span>
+          <button
+            type="button"
+            class="continue-resume"
+            title="直接打开阅读器"
+            @click.stop="emit('resume', book)"
+          >
+            继续
+          </button>
         </div>
       </div>
       <button
@@ -121,22 +135,27 @@ onUnmounted(() => {
         aria-label="向右滑动"
         @click="slide(1)"
       >
-        ›
+        <AppIcon name="chevronRight" :size="16" />
       </button>
     </div>
   </section>
 </template>
 
 <style scoped>
+.section-title .title-icon {
+  display: inline-flex;
+  color: var(--color-accent);
+}
+
 .continue-strip {
   position: relative;
 }
 
 .continue-row {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   overflow-x: auto;
-  padding-bottom: 4px;
+  padding: 2px 2px 6px;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -147,48 +166,82 @@ onUnmounted(() => {
 
 .continue-item {
   flex: none;
-  width: 210px;
+  width: 258px;
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 10px 12px;
+  align-items: center;
+  gap: 11px;
+  padding: 10px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   cursor: pointer;
   text-align: left;
   font-family: inherit;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--duration) ease, box-shadow var(--duration) ease,
+    transform var(--duration) ease;
 }
 
 .continue-item:hover,
 .continue-item:focus-visible {
-  border-color: var(--color-accent);
+  border-color: rgba(2, 132, 199, 0.35);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
   outline: none;
 }
 
-.continue-top {
+.continue-cover {
+  flex: none;
+  width: 44px;
+  height: 58px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+}
+
+.continue-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.cover-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.continue-body {
+  flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
 }
 
 /* 卡片内的直达按钮：拦截冒泡，单击卡片仍进详情 */
 .continue-resume {
   flex: none;
-  padding: 2px 10px;
+  padding: 4px 11px;
   border: none;
-  border-radius: 999px;
-  background: var(--color-accent);
-  color: #fff;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
   font-family: inherit;
   font-size: 11px;
-  line-height: 1.6;
+  font-weight: 600;
+  line-height: 1.5;
   cursor: pointer;
+  transition: background var(--duration) ease, color var(--duration) ease;
 }
 
 .continue-resume:hover {
-  filter: brightness(1.08);
+  background: var(--color-accent);
+  color: #fff;
 }
 
 /* 左右悬浮箭头 */
@@ -196,20 +249,18 @@ onUnmounted(() => {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--color-border);
   border-radius: 50%;
   background: var(--color-surface);
   color: var(--color-text-2);
-  font-size: 17px;
-  line-height: 1;
   cursor: pointer;
   z-index: 5;
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-  transition: border-color 0.15s ease, color 0.15s ease;
+  box-shadow: var(--shadow-md);
+  transition: border-color var(--duration) ease, color var(--duration) ease;
 }
 
 .strip-arrow:hover {
@@ -218,15 +269,14 @@ onUnmounted(() => {
 }
 
 .strip-arrow.left {
-  left: -8px;
+  left: -10px;
 }
 
 .strip-arrow.right {
-  right: -8px;
+  right: -10px;
 }
 
 .continue-name {
-  flex: 1;
   min-width: 0;
   font-size: 13px;
   font-weight: 600;
@@ -237,14 +287,18 @@ onUnmounted(() => {
 }
 
 .continue-meta {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--color-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mini-progress {
   height: 3px;
+  margin-top: 2px;
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--color-surface-3);
   overflow: hidden;
 }
 

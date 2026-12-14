@@ -136,10 +136,11 @@ const sizeText = (): string => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 18px 20px;
-  border-radius: var(--radius-lg, 12px);
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl, 20px);
   background: var(--color-surface);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+  box-shadow: var(--shadow-lg, 0 12px 40px rgb(0 0 0 / 25%));
 }
 
 .update-head {
@@ -204,7 +205,7 @@ const sizeText = (): string => {
 
 .update-error {
   margin: 0;
-  color: #d54941;
+  color: var(--color-danger);
   font-size: 13px;
 }
 

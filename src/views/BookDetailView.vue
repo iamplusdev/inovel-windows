@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { bridge } from "@/api/bridge";
+import AppIcon from "@/components/AppIcon.vue";
 import PaginationBar from "@/components/PaginationBar.vue";
 import type { BookDetail, TocItem, TocResult } from "@/types/api";
 
@@ -159,12 +160,18 @@ onMounted(async () => {
   <div class="page detail-page">
     <header class="page-header">
       <div>
-        <h1 class="page-title">{{ book?.name || "书籍详情" }}</h1>
+        <h1 class="page-title">
+          <span class="title-icon"><AppIcon name="book" :size="24" /></span>
+          {{ book?.name || "书籍详情" }}
+        </h1>
         <p class="page-subtitle">
           {{ book ? `${book.author} · ${book.category}` : `ID ${bookId}` }}
         </p>
       </div>
-      <button type="button" class="ghost-btn" @click="router.back()">返回书库</button>
+      <button type="button" class="ghost-btn" @click="router.back()">
+        <AppIcon name="back" :size="15" />
+        返回书库
+      </button>
     </header>
 
     <div v-if="error" class="error-tip">{{ error }}</div>
@@ -273,8 +280,8 @@ onMounted(async () => {
 .error-tip {
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background: rgba(217, 75, 75, 0.1);
-  color: #c23a3a;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   font-size: 13px;
 }
 
@@ -288,16 +295,18 @@ onMounted(async () => {
 /* 信息卡：封面 + 元信息 */
 .info-card {
   display: flex;
-  gap: 20px;
+  gap: 24px;
+  padding: 24px;
 }
 
 .cover-box {
   flex: none;
-  width: 128px;
+  width: 148px;
   aspect-ratio: 3 / 4;
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--color-surface-2);
+  box-shadow: var(--shadow-md);
 }
 
 .cover-img {
@@ -315,7 +324,7 @@ onMounted(async () => {
   font-size: 26px;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(135deg, #6a8bff, #4c6fff);
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
 }
 
 .info-main {
@@ -364,7 +373,7 @@ onMounted(async () => {
   width: 180px;
   height: 4px;
   border-radius: 2px;
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--color-surface-3);
   overflow: hidden;
 }
 
@@ -405,8 +414,11 @@ onMounted(async () => {
 }
 
 .filter-input {
-  width: 180px;
-  height: 28px;
+  width: 190px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
   font-size: 12px;
 }
 
@@ -415,6 +427,7 @@ onMounted(async () => {
   overflow-y: auto;
   scrollbar-width: thin;
   border-top: 1px solid var(--color-border);
+  padding-top: 4px;
 }
 
 .chapter-item {
@@ -422,15 +435,16 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 8px 10px;
+  padding: 9px 12px;
   border: none;
-  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
   font-family: inherit;
   text-align: left;
   color: var(--color-text-2);
   font-size: 13px;
+  transition: background var(--duration) ease, color var(--duration) ease;
 }
 
 .chapter-item:hover {

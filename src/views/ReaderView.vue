@@ -836,7 +836,7 @@ onUnmounted(() => {
 
 .reader-progress-bar {
   height: 100%;
-  background: #5b7cfa;
+  background: #0284c7;
   opacity: 0.75;
   transition: width 0.15s ease;
 }
@@ -923,8 +923,8 @@ onUnmounted(() => {
 }
 
 .toc-item.is-current {
-  color: #7cb8ff;
-  background: rgba(88, 152, 255, 0.12);
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
 }
 
 .toc-empty {
@@ -1038,8 +1038,8 @@ onUnmounted(() => {
   flex: none;
   padding: 0 6px;
   border-radius: 999px;
-  background: rgba(88, 152, 255, 0.18);
-  color: #7cb8ff;
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
   font-size: 10px;
   font-style: normal;
 }
@@ -1055,7 +1055,7 @@ onUnmounted(() => {
 .source-item-action {
   flex: none;
   font-size: 12px;
-  color: #7cb8ff;
+  color: #38bdf8;
 }
 
 .source-item:disabled .source-item-action {
@@ -1121,9 +1121,9 @@ onUnmounted(() => {
 }
 
 .settings-theme.is-active {
-  border-color: #7cb8ff;
-  background: rgba(88, 152, 255, 0.16);
-  color: #9cc8ff;
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
 }
 
 .settings-select {
@@ -1151,7 +1151,7 @@ onUnmounted(() => {
 .settings-range input[type="range"] {
   flex: 1;
   min-width: 0;
-  accent-color: #7cb8ff;
+  accent-color: #38bdf8;
 }
 
 .settings-value {
